@@ -1,0 +1,31 @@
+name: Build Htmler macOS app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build .app
+        run: pyinstaller --windowed --noconsole --name "Htmler" --add-data "icon.ico:." htmler.py
+
+      - name: Pack .app into zip
+        run: ditto -c -k --sequesterRsrc --keepParent "dist/Htmler.app" "dist/Htmler-macOS.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Htmler-macOS
+          path: dist/Htmler-macOS.zip
